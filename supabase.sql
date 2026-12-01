@@ -156,3 +156,105 @@ for delete to authenticated using (
 
 -- Refresh PostgREST schema cache after creating tables.
 notify pgrst, 'reload schema';
+
+
+-- =========================================================
+-- EM AR SOCIAL COMMUNITY FEATURES (additive migration)
+-- Run after the original setup. Existing tables/data are preserved.
+-- =========================================================
+alter table public.profiles add column if not exists cover_url text;
+
+create table if not exists public.friend_requests (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references public.profiles(id) on delete cascade,
+  receiver_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted','declined')),
+  created_at timestamptz not null default now(),
+  constraint friend_request_not_self check (sender_id <> receiver_id),
+  constraint friend_request_pair_unique unique(sender_id,receiver_id)
+);
+create index if not exists friend_requests_receiver_idx on public.friend_requests(receiver_id,status);
+create index if not exists friend_requests_sender_idx on public.friend_requests(sender_id,status);
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  sender_id uuid not null references public.profiles(id) on delete cascade,
+  receiver_id uuid not null references public.profiles(id) on delete cascade,
+  content text not null check (length(trim(content)) between 1 and 2000),
+  created_at timestamptz not null default now(),
+  constraint message_not_self check (sender_id <> receiver_id)
+);
+create index if not exists messages_pair_time_idx on public.messages(sender_id,receiver_id,created_at);
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  actor_id uuid references public.profiles(id) on delete set null,
+  type text not null,
+  message text not null,
+  related_id uuid,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_user_time_idx on public.notifications(user_id,created_at desc);
+
+create table if not exists public.stories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  image_url text not null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours')
+);
+create index if not exists stories_expiry_idx on public.stories(expires_at);
+
+alter table public.friend_requests enable row level security;
+alter table public.messages enable row level security;
+alter table public.notifications enable row level security;
+alter table public.stories enable row level security;
+
+drop policy if exists "friend requests view involved" on public.friend_requests;
+create policy "friend requests view involved" on public.friend_requests
+for select to authenticated using (auth.uid() = sender_id or auth.uid() = receiver_id);
+drop policy if exists "friend requests send own" on public.friend_requests;
+create policy "friend requests send own" on public.friend_requests
+for insert to authenticated with check (auth.uid() = sender_id);
+drop policy if exists "friend requests receiver responds" on public.friend_requests;
+create policy "friend requests receiver responds" on public.friend_requests
+for update to authenticated using (auth.uid() = receiver_id) with check (auth.uid() = receiver_id);
+
+drop policy if exists "messages participants read" on public.messages;
+create policy "messages participants read" on public.messages
+for select to authenticated using (auth.uid() = sender_id or auth.uid() = receiver_id);
+drop policy if exists "messages sender inserts" on public.messages;
+create policy "messages sender inserts" on public.messages
+for insert to authenticated with check (auth.uid() = sender_id);
+
+drop policy if exists "notifications owner read" on public.notifications;
+create policy "notifications owner read" on public.notifications
+for select to authenticated using (auth.uid() = user_id);
+drop policy if exists "notifications actor inserts" on public.notifications;
+create policy "notifications actor inserts" on public.notifications
+for insert to authenticated with check (auth.uid() = actor_id);
+drop policy if exists "notifications owner marks read" on public.notifications;
+create policy "notifications owner marks read" on public.notifications
+for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "stories signed in read" on public.stories;
+create policy "stories signed in read" on public.stories
+for select to authenticated using (expires_at > now());
+drop policy if exists "stories owner inserts" on public.stories;
+create policy "stories owner inserts" on public.stories
+for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "stories owner deletes" on public.stories;
+create policy "stories owner deletes" on public.stories
+for delete to authenticated using (auth.uid() = user_id);
+
+-- The existing bucket's own-user folder policies also authorize avatars, covers and stories.
+do $$ begin
+  alter publication supabase_realtime add table public.messages;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.notifications;
+exception when duplicate_object then null; end $$;
+
+notify pgrst, 'reload schema';
