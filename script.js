@@ -1,7 +1,7 @@
 
 // EM AR SOCIAL — Supabase Configuration
-const SUPABASE_URL = "https://imfmotiqxhunrlbezsew.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_YEslHtEDN4iW1CFDS5bWqQ_Aibxw0Ev";
+const SUPABASE_URL = "https://otcoizrguwznxjtcqomk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_FxlPmqXYvSbQsct2AG98ng_wwsA8fX0";
 const BUCKET = "emar-social-media";
 
 const db = window.supabase.createClient(
