@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>EM AR SOCIAL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">E</span><span>EM AR <b>SOCIAL</b></span></a>
+    <div class="top-actions">
+      <span id="headerUser" class="header-user"></span>
+      <button id="signOutBtn" class="btn btn-quiet hidden">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authView" class="auth-wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse-dot"></span> YOUR WORLD. YOUR PEOPLE.</div>
+        <h1>Connect beyond<br><span>the ordinary.</span></h1>
+        <p>Share moments, meet people, and keep your community close — all in one place.</p>
+        <div class="hero-pills"><span>✦ Share photos</span><span>♡ Real connections</span><span>◉ Your community</span></div>
+      </div>
+      <div class="auth-card glass">
+        <div class="auth-tabs"><button class="tab active" data-auth-tab="login">Log in</button><button class="tab" data-auth-tab="signup">Create account</button></div>
+        <form id="authForm">
+          <label id="nameLabel" class="hidden">Your name<input id="fullName" type="text" placeholder="e.g. Emar"></label>
+          <label>Email address<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required></label>
+          <button id="authSubmit" class="btn btn-primary full" type="submit">Log in <span>→</span></button>
+        </form>
+        <p class="fine-print">By continuing, you agree to use EM AR SOCIAL respectfully.</p>
+        <p id="authMessage" class="message" role="status"></p>
+      </div>
+    </section>
+
+    <section id="appView" class="app-layout hidden">
+      <aside class="left-sidebar glass">
+        <div class="mini-profile"><div id="sideAvatar" class="avatar">E</div><div><strong id="sideName">Your profile</strong><small>Welcome to your space</small></div></div>
+        <button class="nav-item active" data-section="feed"><span>⌂</span> Home feed</button>
+        <button class="nav-item" data-section="profile"><span>◉</span> My profile</button>
+        <button class="nav-item" data-section="people"><span>♧</span> People</button>
+        <div class="sidebar-note"><span class="pulse-dot"></span> EM AR SOCIAL <small>Made to bring people together.</small></div>
+      </aside>
+
+      <section class="center-column">
+        <div id="feedSection">
+          <div class="section-heading"><div><div class="eyebrow">YOUR COMMUNITY</div><h2>Home feed<span class="blue-dot">.</span></h2></div><span class="live-tag">● LIVE SPACE</span></div>
+          <form id="postForm" class="composer glass">
+            <div class="composer-top"><div id="composerAvatar" class="avatar">E</div><textarea id="postText" maxlength="2000" placeholder="What's happening? Share a moment..." rows="2"></textarea></div>
+            <div id="imagePreviewWrap" class="image-preview-wrap hidden"><img id="imagePreview" alt="Selected preview"><button type="button" id="clearImage" class="remove-preview">×</button></div>
+            <div class="composer-bottom"><label class="upload-label" for="postImage">＋ Add photo<input id="postImage" type="file" accept="image/*" hidden></label><span id="fileName" class="file-name">Images up to 8 MB</span><button id="publishBtn" class="btn btn-primary" type="submit">Post <span>↗</span></button></div>
+          </form>
+          <div class="feed-toolbar"><span>Latest posts</span><button id="refreshBtn" class="text-button">↻ Refresh</button></div>
+          <div id="feed" class="feed-list"><div class="empty-state">Loading your community...</div></div>
+        </div>
+
+        <div id="profileSection" class="hidden">
+          <div class="section-heading"><div><div class="eyebrow">YOUR SPACE</div><h2>My profile<span class="blue-dot">.</span></h2></div></div>
+          <div class="profile-card glass">
+            <div class="profile-cover"></div>
+            <div class="profile-details"><div id="profileAvatar" class="avatar avatar-xl">E</div><div class="profile-name"><h3 id="profileName">Your name</h3><p id="profileEmail"></p></div></div>
+            <form id="profileForm" class="profile-edit">
+              <label>Display name<input id="editName" maxlength="60" required></label>
+              <label>Bio<textarea id="editBio" maxlength="240" rows="3" placeholder="A little about you..."></textarea></label>
+              <button class="btn btn-primary" type="submit">Save profile</button>
+            </form>
+            <p id="profileMessage" class="message"></p>
+          </div>
+          <div class="feed-toolbar"><span>Your posts</span></div><div id="myPosts" class="feed-list"></div>
+        </div>
+
+        <div id="peopleSection" class="hidden">
+          <div class="section-heading"><div><div class="eyebrow">FIND YOUR CIRCLE</div><h2>People<span class="blue-dot">.</span></h2></div></div>
+          <div class="glass people-panel"><p class="muted">Discover people who have joined EM AR SOCIAL.</p><div id="peopleList">Loading people...</div></div>
+        </div>
+      </section>
+
+      <aside class="right-sidebar">
+        <div class="glass info-card"><div class="eyebrow">THE EM AR SPACE</div><h3>A little more<br><span>connected.</span></h3><p>A place for your moments, ideas, and people. Be kind. Be real. Have fun.</p><div class="info-line"><span class="pulse-dot"></span> Community is growing</div></div>
+        <div class="glass tips-card"><strong>Quick reminder</strong><p>Only share photos and information you're comfortable showing to other members.</p></div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
