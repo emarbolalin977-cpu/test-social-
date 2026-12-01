@@ -48,6 +48,11 @@
         <button class="nav-item active" data-section="feed"><span>⌂</span> Home feed</button>
         <button class="nav-item" data-section="profile"><span>◉</span> My profile</button>
         <button class="nav-item" data-section="people"><span>♧</span> People</button>
+        <button class="nav-item" data-section="friends"><span>♡</span> Friends</button>
+        <button class="nav-item" data-section="messages"><span>✉</span> Messenger</button>
+        <button class="nav-item" data-section="stories"><span>◉</span> Stories</button>
+        <button class="nav-item" data-section="notifications"><span>♢</span> Notifications <b id="notificationBadge" class="nav-badge hidden">0</b></button>
+        <button class="nav-item hidden" id="adminNav" data-section="admin"><span>⚙</span> Admin dashboard</button>
         <div class="sidebar-note"><span class="pulse-dot"></span> EM AR SOCIAL <small>Made to bring people together.</small></div>
       </aside>
 
@@ -66,11 +71,15 @@
         <div id="profileSection" class="hidden">
           <div class="section-heading"><div><div class="eyebrow">YOUR SPACE</div><h2>My profile<span class="blue-dot">.</span></h2></div></div>
           <div class="profile-card glass">
-            <div class="profile-cover"></div>
+            <div id="profileCover" class="profile-cover"></div>
             <div class="profile-details"><div id="profileAvatar" class="avatar avatar-xl">E</div><div class="profile-name"><h3 id="profileName">Your name</h3><p id="profileEmail"></p></div></div>
             <form id="profileForm" class="profile-edit">
               <label>Display name<input id="editName" maxlength="60" required></label>
               <label>Bio<textarea id="editBio" maxlength="240" rows="3" placeholder="A little about you..."></textarea></label>
+              <div class="profile-upload-row">
+                <label>Profile picture<input id="avatarUpload" type="file" accept="image/*"></label>
+                <label>Cover photo<input id="coverUpload" type="file" accept="image/*"></label>
+              </div>
               <button class="btn btn-primary" type="submit">Save profile</button>
             </form>
             <p id="profileMessage" class="message"></p>
@@ -81,6 +90,33 @@
         <div id="peopleSection" class="hidden">
           <div class="section-heading"><div><div class="eyebrow">FIND YOUR CIRCLE</div><h2>People<span class="blue-dot">.</span></h2></div></div>
           <div class="glass people-panel"><p class="muted">Discover people who have joined EM AR SOCIAL.</p><div id="peopleList">Loading people...</div></div>
+        </div>
+
+        <div id="friendsSection" class="hidden">
+          <div class="section-heading"><div><div class="eyebrow">YOUR CIRCLE</div><h2>Friends & requests<span class="blue-dot">.</span></h2></div></div>
+          <div class="glass feature-panel"><h3>Friend requests</h3><div id="friendRequests">Loading...</div><h3 class="feature-subhead">Your friends</h3><div id="friendsList">Loading...</div></div>
+        </div>
+
+        <div id="messagesSection" class="hidden">
+          <div class="section-heading"><div><div class="eyebrow">PRIVATE CONVERSATIONS</div><h2>Messenger<span class="blue-dot">.</span></h2></div></div>
+          <div class="glass messenger-panel"><div id="chatPeople" class="chat-people">Choose a friend to chat</div><div class="chat-main"><div id="chatHeader" class="chat-header">Select a friend</div><div id="chatMessages" class="chat-messages"></div><form id="messageForm" class="chat-compose"><input id="messageInput" maxlength="2000" placeholder="Write a message..." autocomplete="off"><button class="btn btn-primary" type="submit">Send</button></form></div></div>
+        </div>
+
+        <div id="storiesSection" class="hidden">
+          <div class="section-heading"><div><div class="eyebrow">MOMENTS THAT DISAPPEAR</div><h2>Stories<span class="blue-dot">.</span></h2></div></div>
+          <form id="storyForm" class="glass feature-panel"><label>Share a 24-hour story<input id="storyImage" type="file" accept="image/*" required></label><button class="btn btn-primary" type="submit">Post story</button></form>
+          <div id="storiesList" class="stories-grid"></div>
+        </div>
+
+        <div id="notificationsSection" class="hidden">
+          <div class="section-heading"><div><div class="eyebrow">WHAT'S NEW</div><h2>Notifications<span class="blue-dot">.</span></h2></div></div>
+          <div id="notificationsList" class="glass feature-panel">Loading...</div>
+        </div>
+
+        <div id="adminSection" class="hidden">
+          <div class="section-heading"><div><div class="eyebrow">OWNER TOOLS</div><h2>Admin dashboard<span class="blue-dot">.</span></h2></div></div>
+          <div id="adminStats" class="admin-stats"></div>
+          <div class="glass feature-panel"><h3>Recent members</h3><div id="adminMembers">Loading...</div><h3 class="feature-subhead">Recent posts</h3><div id="adminPosts">Loading...</div></div>
         </div>
       </section>
 
